@@ -1,8 +1,8 @@
 # 13. Compilar y empaquetar
 
-Los comandos para compilar apifast y armar sus paquetes a mano: `.rpm`, `.deb` y AppImage en Linux, y la aplicación en Windows y macOS. No se publica nada en ningún sitio: todo queda en `target/`.
+Los comandos para compilar apifast y armar sus paquetes a mano: `.rpm`, `.deb` y AppImage en Linux, y la aplicación en Windows y macOS. Todo queda en `target/packages`. Los paquetes de una versión los arma también el CI y los publica en su release de GitHub (ver [Versiones y actualizaciones](#versiones-y-actualizaciones)).
 
-Todos los comandos se ejecutan desde la raíz del repositorio. Los de Linux están probados en Fedora 45 y en un contenedor de Ubuntu 22.04. Los de compilar en Windows se han ejecutado en Windows 11; su instalador está sin probar. Los de macOS no se han ejecutado en un Mac. El CI compila y prueba el código en los dos, pero no arma ningún paquete para ellos.
+Todos los comandos se ejecutan desde la raíz del repositorio. Los de Linux están probados en Fedora 45 y en un contenedor de Ubuntu 22.04. Los de compilar en Windows se han ejecutado en Windows 11; su instalador está sin probar. Los de macOS no se han ejecutado en un Mac. El CI compila y prueba el código en los dos, y el workflow `.github/workflows/packages.yml` arma sus paquetes.
 
 ## Qué se compila
 
@@ -186,7 +186,7 @@ En un sistema sin FUSE (contenedores, algunos CI), se ejecuta con `APPIMAGE_EXTR
 
 ## Windows
 
-Compilado en Windows 11 con Visual Studio Build Tools 2026. El instalador está sin probar: falta compilarlo con Inno Setup y ejecutarlo. El CI compila y pasa las pruebas en `windows-latest`, pero no arma los paquetes.
+Compilado en Windows 11 con Visual Studio Build Tools 2026. El instalador está sin probar: falta compilarlo con Inno Setup y ejecutarlo. El CI compila y pasa las pruebas en `windows-latest`, y `.github/workflows/packages.yml` arma el `.zip` y el instalador con `packaging\windows\build.ps1`.
 
 ### Requisitos
 
@@ -235,11 +235,10 @@ Instalar una versión más nueva encima actualiza la instalada: lo que le dice a
 
 - `apifast-gui` compilado en release no abre ventana de consola (`windows_subsystem = "windows"`); en debug sí, para ver lo que escribe. Por eso, en release, `APIFAST_TIMINGS` no muestra nada en Windows.
 - Sin firma de código, SmartScreen puede avisar la primera vez que se ejecuta el instalador.
-- El CI no arma el instalador: `.github/workflows/packages.yml` solo hace los paquetes de Linux.
 
 ## macOS
 
-Sin probar en un Mac: el CI compila y pasa las pruebas en `macos-latest`, pero todavía no arma la aplicación.
+Sin probar en un Mac: el CI compila y pasa las pruebas en `macos-latest`, y `.github/workflows/packages.yml` arma la aplicación con `packaging/macos/build.sh`.
 
 ### Requisitos
 
@@ -317,6 +316,8 @@ iconutil -c icns apifast.iconset -o "$app/Contents/Resources/apifast.icns"
 
 ### La CLI y un `.dmg`
 
+`packaging/macos/build.sh` hace todo lo anterior con el binario universal y deja en `target/packages` `apifast-<versión>-macos-universal.dmg` (la aplicación, con un enlace a `/Applications` para arrastrarla) y `apifast-<versión>-macos-universal.tar.gz` (la CLI y las licencias). A mano:
+
 ```sh
 sudo cp target/release/apifast /usr/local/bin/          # la CLI en el PATH
 hdiutil create -volname apifast -srcfolder target/packages/apifast.app \
@@ -349,7 +350,15 @@ El icono del `.exe` en el Explorador de Windows es ese `.ico`, que el script de 
 
 ## Versiones y actualizaciones
 
-Una versión de apifast es un tag `v<major.minor.patch>` de este repositorio. No se publica en ningún sitio: actualizar es compilar el tag nuevo e instalarlo encima.
+Una versión de apifast es un tag `v<major.minor.patch>` de este repositorio. Al subir el tag, `.github/workflows/packages.yml` arma los paquetes de los tres sistemas y crea el release de GitHub del tag con todos ellos:
+
+| Sistema | Archivos |
+|---|---|
+| Linux | `.rpm`, `.deb` y AppImage (x86_64, glibc 2.35 o más nueva) |
+| Windows | `.zip` portable e instalador `-setup.exe` (x86_64) |
+| macOS | `.dmg` con la aplicación y `.tar.gz` con la CLI (universal) |
+
+El workflow falla si el tag no coincide con la versión de `Cargo.toml`. Actualizar es descargar los paquetes del release nuevo, o compilar el tag, e instalarlos encima.
 
 ### Hacer una versión nueva
 
@@ -357,7 +366,7 @@ Una versión de apifast es un tag `v<major.minor.patch>` de este repositorio. No
 tools/release.sh 0.2.0
 ```
 
-Pone la versión en `Cargo.toml` (y en `Cargo.lock`) y una entrada en el metainfo de AppStream, hace el commit `release: v0.2.0` y lo marca con el tag `v0.2.0`. No empuja nada (`git push --follow-tags` lo sube, si se quiere). Se niega si la versión no es más nueva que la actual o si hay cambios sin commitear. La versión sube también la de los paquetes: `dnf` y `apt` solo actualizan a un número mayor.
+Pone la versión en `Cargo.toml` (y en `Cargo.lock`) y una entrada en el metainfo de AppStream, hace el commit `release: v0.2.0` y lo marca con el tag `v0.2.0`. No empuja nada. Como `main` está protegido, en GitHub el commit entra por un PR: se hace el mismo cambio en una rama (`release/v0.2.0`), se fusiona el PR y el tag se pone sobre el commit que queda en `main` (`git tag -s v0.2.0 origin/main && git push origin v0.2.0`). Se niega si la versión no es más nueva que la actual o si hay cambios sin commitear. La versión sube también la de los paquetes: `dnf` y `apt` solo actualizan a un número mayor.
 
 ### Qué versión corre
 
