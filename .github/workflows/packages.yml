@@ -1,8 +1,9 @@
 name: Packages
 
-# The Linux packages (packaging/linux): built on the oldest system they
-# support, so they run on it and anything newer, and kept as an artifact of
-# the run. Nothing is published.
+# The packages of each system (packaging/*), kept as artifacts of the run.
+# The Linux ones are built on the oldest system they support, so they run on
+# it and anything newer. A v* tag also publishes them all as the files of a
+# GitHub release named after the tag.
 on:
   push:
     tags: ["v*"]
@@ -10,6 +11,7 @@ on:
     paths:
       - "packaging/**"
       - "crates/apifast-gui/Cargo.toml"
+      - "crates/apifast-cli/Cargo.toml"
       - ".github/workflows/packages.yml"
   workflow_dispatch:
 
@@ -67,3 +69,63 @@ jobs:
           name: linux-packages
           path: target/packages/*
           if-no-files-found: error
+
+  windows:
+    name: Windows (.zip, installer)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Inno Setup
+        run: choco install innosetup --no-progress -y
+      - run: packaging\windows\build.ps1
+      - run: target\release\apifast.exe --version
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-packages
+          path: target/packages/*
+          if-no-files-found: error
+
+  macos:
+    name: macOS (.dmg, universal)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: packaging/macos/build.sh
+      - name: Both architectures
+        run: |
+          lipo -info target/universal/apifast-gui
+          lipo target/universal/apifast-gui -verify_arch arm64 x86_64
+          target/universal/apifast --version
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: macos-packages
+          path: target/packages/*
+          if-no-files-found: error
+
+  release:
+    name: GitHub release
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: [linux, windows, macos]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Packages of this run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" \
+            --pattern '*-packages' --dir packages
+          find packages -type f | sort
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --title "apifast ${GITHUB_REF_NAME#v}" --generate-notes \
+            $(find packages -type f | sort)

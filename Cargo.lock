@@ -291,7 +291,7 @@ checksum = "330a5ed07fa54e4702c9d6c4174f74427fc0ef6e214bbd677ae50a5099946470"
 
 [[package]]
 name = "apifast-app"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "apifast-domain",
  "apifast-query",
@@ -303,7 +303,7 @@ dependencies = [
 
 [[package]]
 name = "apifast-arch-tests"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cargo_metadata",
  "toml",
@@ -311,7 +311,7 @@ dependencies = [
 
 [[package]]
 name = "apifast-cli"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "apifast-app",
@@ -345,7 +345,7 @@ dependencies = [
 
 [[package]]
 name = "apifast-domain"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "thiserror 2.0.21",
  "zeroize",
@@ -353,7 +353,7 @@ dependencies = [
 
 [[package]]
 name = "apifast-git"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "apifast-app",
  "apifast-domain",
@@ -365,7 +365,7 @@ dependencies = [
 
 [[package]]
 name = "apifast-git-contract"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "apifast-app",
  "tempfile",
@@ -373,7 +373,7 @@ dependencies = [
 
 [[package]]
 name = "apifast-grpc"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "apifast-app",
  "apifast-domain",
@@ -399,7 +399,7 @@ dependencies = [
 
 [[package]]
 name = "apifast-gui"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "apifast-app",
  "apifast-domain",
@@ -440,7 +440,7 @@ dependencies = [
 
 [[package]]
 name = "apifast-history"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "apifast-app",
  "apifast-domain",
@@ -451,7 +451,7 @@ dependencies = [
 
 [[package]]
 name = "apifast-http"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "apifast-app",
  "apifast-domain",
@@ -483,7 +483,7 @@ dependencies = [
 
 [[package]]
 name = "apifast-import"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "apifast-app",
  "apifast-domain",
@@ -497,7 +497,7 @@ dependencies = [
 
 [[package]]
 name = "apifast-log"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "log",
  "tempfile",
@@ -509,7 +509,7 @@ dependencies = [
 
 [[package]]
 name = "apifast-query"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "apifast-domain",
  "proptest",
@@ -520,7 +520,7 @@ dependencies = [
 
 [[package]]
 name = "apifast-script-js"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "apifast-app",
  "apifast-domain",
@@ -532,7 +532,7 @@ dependencies = [
 
 [[package]]
 name = "apifast-storage-fs"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "apifast-app",
  "apifast-domain",
@@ -545,7 +545,7 @@ dependencies = [
 
 [[package]]
 name = "apifast-template"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "apifast-domain",
  "proptest",
@@ -554,7 +554,7 @@ dependencies = [
 
 [[package]]
 name = "apifast-vault"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "apifast-app",
  "apifast-domain",
@@ -570,7 +570,7 @@ dependencies = [
 
 [[package]]
 name = "apifast-watch"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "dunce",
  "notify",
@@ -580,7 +580,7 @@ dependencies = [
 
 [[package]]
 name = "apifast-ws"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "apifast-app",
  "apifast-domain",
@@ -5047,9 +5047,9 @@ dependencies = [
 
 [[package]]
 name = "pin-project-lite"
-version = "0.2.17"
+version = "0.2.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a89322df9ebe1c1578d689c92318e070967d1042b512afbe49518723f4e6d5cd"
+checksum = "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
 
 [[package]]
 name = "piper"
