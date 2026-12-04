@@ -461,12 +461,15 @@ fn paint_row(ui: &mut egui::Ui, row: &Row, rect: Rect, selected: bool, hovered: 
     let visuals = ui.visuals();
     let palette = theme::palette(ui);
     if selected {
-        ui.painter()
-            .rect_filled(rect, theme::radius::SMALL, visuals.selection.bg_fill);
+        ui.painter().rect_filled(
+            rect,
+            theme::shape(ui.ctx()).radius_small,
+            visuals.selection.bg_fill,
+        );
     } else if hovered {
         ui.painter().rect_filled(
             rect,
-            theme::radius::SMALL,
+            theme::shape(ui.ctx()).radius_small,
             visuals.widgets.hovered.weak_bg_fill,
         );
     }
@@ -576,7 +579,12 @@ fn paint_drop(ui: &egui::Ui, rect: Rect, placement: &Placement) {
             painter.hline(rect.x_range(), rect.bottom(), stroke);
         }
         Placement::Inside(_) => {
-            painter.rect_stroke(rect, theme::radius::SMALL, stroke, egui::StrokeKind::Inside);
+            painter.rect_stroke(
+                rect,
+                theme::shape(ui.ctx()).radius_small,
+                stroke,
+                egui::StrokeKind::Inside,
+            );
         }
     }
 }
@@ -774,7 +782,11 @@ fn show_dialog(ui: &egui::Ui, dialog: &mut Dialog, strings: &Strings) -> DialogO
                 NameAction::NewFolder(_) => (strings.new_folder, strings.create),
                 NameAction::Rename(_) => (strings.rename, strings.rename),
             };
-            ui.label(RichText::new(title).size(theme::text::HEADING).strong());
+            ui.label(
+                RichText::new(title)
+                    .size(theme::shape(ui.ctx()).text_heading)
+                    .strong(),
+            );
             ui.add_space(theme::space::M);
             let field = ui.add(
                 egui::TextEdit::singleline(text)
@@ -814,7 +826,7 @@ fn show_dialog(ui: &egui::Ui, dialog: &mut Dialog, strings: &Strings) -> DialogO
         Dialog::Delete { item, label } => {
             ui.label(
                 RichText::new(strings.delete_title)
-                    .size(theme::text::HEADING)
+                    .size(theme::shape(ui.ctx()).text_heading)
                     .strong(),
             );
             ui.add_space(theme::space::M);

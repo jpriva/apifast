@@ -115,7 +115,7 @@ impl TabBar {
         let modal = egui::Modal::new(Id::unique("close-tab")).show(ui.ctx(), |ui| {
             ui.label(
                 RichText::new(strings.unsaved_title)
-                    .size(theme::text::HEADING)
+                    .size(theme::shape(ui.ctx()).text_heading)
                     .strong(),
             );
             ui.add_space(theme::space::M);

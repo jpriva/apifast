@@ -406,7 +406,12 @@ impl Columns {
         let stroke = egui::Stroke::new(1.0, theme::palette(ui).border);
         let painter = ui.painter();
         let rect = egui::Rect::from_x_y_ranges(self.left..=self.left + self.width, top..=bottom);
-        painter.rect_stroke(rect, theme::radius::SMALL, stroke, egui::StrokeKind::Inside);
+        painter.rect_stroke(
+            rect,
+            theme::shape(ui.ctx()).radius_small,
+            stroke,
+            egui::StrokeKind::Inside,
+        );
         let mut y = top + self.height;
         while y < bottom - 1.0 {
             painter.hline(rect.x_range().shrink(1.0), y, stroke);

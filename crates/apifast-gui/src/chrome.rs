@@ -149,7 +149,8 @@ fn control_button(
             } else {
                 ui.visuals().widgets.hovered.weak_bg_fill
             };
-            ui.painter().rect_filled(rect, theme::radius::MEDIUM, fill);
+            ui.painter()
+                .rect_filled(rect, theme::shape(ui.ctx()).radius_medium, fill);
         }
         let painter = ui.painter();
         let stroke = egui::Stroke::new(1.2, color);
