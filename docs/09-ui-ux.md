@@ -422,15 +422,18 @@ Mientras la paleta está abierta o el editor espera una combinación, los demás
 
 ### Estilos
 
-Un estilo (`theme::Style`) es una familia de aspecto: la paleta clara y la oscura (fondos, bordes, texto, métodos, estados, sintaxis, botones, campos, foco y placeholders) y la forma (radios, tamaños de texto, altura de los controles y fuente). El color de acento y la densidad se aplican encima.
+Un estilo (`theme::Style`) es una familia de aspecto: la paleta clara y la oscura (fondos, color de las barras, bordes, texto, métodos, estados, sintaxis, botones, campos, foco, selección y placeholders) y la forma (radios, tamaños de texto, altura de los controles y fuente). El color de acento y la densidad se aplican encima.
 
 | Estilo | Inspirado en | Fuente | Texto | Acento propio |
 |---|---|---|---|---|
 | Original (`original`) | apifast | la de egui | 13 pt | azul |
-| Ámbar (`amber`) | Bruno: grises planos y cálidos | Inter | 13 pt | ámbar |
+| Ámbar (`amber`) | Bruno: grises planos, selección gris | Inter | 13 pt | ámbar |
 | Brasa (`ember`) | Postman: grises neutros | Inter | 12 pt | naranja |
 
 - Los colores de Ámbar salen de los temas de Bruno (`packages/bruno-app/src/themes`, MIT) y los de Brasa de los tokens de diseño de Postman (Aether, en `postmanlabs/schemas`, Apache-2.0). Los colores de método de Brasa son los de la aplicación de Postman. A cada color de texto se le movió solo la luminosidad hasta cumplir AA; por eso el ámbar y el naranja son más oscuros en el tema claro.
+- Ámbar se afinó contra capturas de Bruno 4.4 con la misma request, tomadas con Playwright (por CDP, con `--remote-debugging-port` y un perfil temporal) junto con los estilos calculados de cada control: borde de la barra de URL (#333333 y #e5e5e5), selección gris (#26292b y #eaeaea), barras laterales en #f8f8f8 en el tema claro, Send en #e4ae49 en el oscuro y controles de 30 puntos (34 con la densidad cómoda, como su barra de URL).
+- egui escribe lo seleccionado (un chip elegido) con el color del foco sobre el de la selección, así que un test exige AA en esa pareja en los estilos con selección propia. Por eso el foco gris de Bruno en claro y el azul de Postman no se usan: el foco es el acento. En el estilo original, el acento sobre su propio tinte se queda en 3,7:1, como estaba antes de los estilos.
+- Lo que no se copia es la estructura: pestañas, la barra de URL, las tablas y los paneles siguen siendo los de apifast.
 - Los estilos no llevan el nombre ni la marca de esas aplicaciones.
 - Inter ([rsms/inter](https://github.com/rsms/inter) 4.1, SIL Open Font License 1.1) va incluida en el binario (`crates/apifast-gui/assets/fonts`, con su licencia). Las fuentes de egui quedan detrás para los caracteres que no tiene.
 - `theme::fonts` instala la fuente del estilo y la del código juntas; la pantalla principal la vuelve a instalar cuando cambia cualquiera de las dos.

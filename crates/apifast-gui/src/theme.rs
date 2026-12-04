@@ -95,6 +95,13 @@ pub struct Palette {
     pub focus: Option<Color32>,
     /// Placeholders and other faint text; `None`, the text, faded.
     pub placeholder: Option<Color32>,
+    /// What is selected: tree rows, chosen chips, selected text; `None`,
+    /// a tint of the accent.
+    pub selection: Option<Color32>,
+    /// The bars around the content (sidebar, top and status bars); `None`,
+    /// the background. Always `background` or `surface`, which the text
+    /// colors are checked on.
+    pub sidebar: Option<Color32>,
 }
 
 /// The shapes and type of a style, the same in both themes.
@@ -165,6 +172,8 @@ pub const LIGHT: Palette = Palette {
     input_border: None,
     focus: None,
     placeholder: None,
+    selection: None,
+    sidebar: None,
 };
 
 /// The dark theme of the original style.
@@ -198,6 +207,8 @@ pub const DARK: Palette = Palette {
     input_border: None,
     focus: None,
     placeholder: None,
+    selection: None,
+    sidebar: None,
 };
 
 /// A family of looks: palettes for both themes, shapes and type.
@@ -383,7 +394,8 @@ const ORIGINAL_SHAPE: Shape = Shape {
     font: UiFont::Default,
 };
 
-/// Bruno's sizes: 13 px text, 4 and 6 px corners, taller fields.
+/// Bruno's sizes: 13 px text, 4 and 6 px corners, taller fields (its URL
+/// bar is 34 px, the comfortable density here).
 const AMBER_SHAPE: Shape = Shape {
     radius_small: 4,
     radius_medium: 6,
@@ -391,7 +403,7 @@ const AMBER_SHAPE: Shape = Shape {
     text_small: 11.0,
     text_body: 13.0,
     text_heading: 16.0,
-    control_height: 28.0,
+    control_height: 30.0,
     font: UiFont::Inter,
 };
 
@@ -439,9 +451,11 @@ const AMBER_DARK: Palette = Palette {
     button: Some(Color32::from_rgb(0x26, 0x26, 0x28)),
     button_hover: Some(Color32::from_rgb(0x30, 0x30, 0x33)),
     input: Some(Color32::from_rgb(0x1a, 0x1a, 0x1a)),
-    input_border: Some(Color32::from_rgb(0x44, 0x44, 0x44)),
+    input_border: Some(Color32::from_rgb(0x33, 0x33, 0x33)),
     focus: Some(Color32::from_rgb(0xbc, 0x90, 0x40)),
     placeholder: Some(Color32::from_rgb(0x70, 0x70, 0x70)),
+    selection: Some(Color32::from_rgb(0x26, 0x29, 0x2b)),
+    sidebar: None,
 };
 /// The other accents of `AMBER_DARK`: blue, green, teal, purple, pink and orange.
 const AMBER_DARK_ACCENTS: [Color32; 6] = [
@@ -460,7 +474,7 @@ const AMBER_LIGHT: Palette = Palette {
     border: Color32::from_rgb(0xe5, 0xe5, 0xe5),
     text: Color32::from_rgb(0x34, 0x34, 0x34),
     text_muted: Color32::from_rgb(0x66, 0x66, 0x66),
-    accent: Color32::from_rgb(0xa0, 0x61, 0x11), // from #d37f17
+    accent: Color32::from_rgb(0x95, 0x5a, 0x10), // from #d37f17
     get: Color32::from_rgb(0x2a, 0x7f, 0x4d),    // from #2e8a54
     post: Color32::from_rgb(0x8d, 0x43, 0xb1),
     put: Color32::from_rgb(0xa0, 0x63, 0x0d), // from #c67a10
@@ -481,18 +495,20 @@ const AMBER_LIGHT: Palette = Palette {
     button: Some(Color32::from_rgb(0xf8, 0xf8, 0xf8)),
     button_hover: Some(Color32::from_rgb(0xef, 0xef, 0xef)),
     input: Some(Color32::from_rgb(0xff, 0xff, 0xff)),
-    input_border: Some(Color32::from_rgb(0xcc, 0xcc, 0xcc)),
-    focus: Some(Color32::from_rgb(0x8b, 0x8b, 0x8b)),
+    input_border: Some(Color32::from_rgb(0xe5, 0xe5, 0xe5)),
+    focus: None,
     placeholder: Some(Color32::from_rgb(0x9b, 0x9b, 0x9b)),
+    selection: Some(Color32::from_rgb(0xea, 0xea, 0xea)),
+    sidebar: Some(Color32::from_rgb(0xf8, 0xf8, 0xf8)),
 };
 /// The other accents of `AMBER_LIGHT`: blue, green, teal, purple, pink and orange.
 const AMBER_LIGHT_ACCENTS: [Color32; 6] = [
-    Color32::from_rgb(0x34, 0x6a, 0xb2), // blue
-    Color32::from_rgb(0x2a, 0x7f, 0x4d), // green
-    Color32::from_rgb(0x29, 0x7b, 0x78), // teal
+    Color32::from_rgb(0x33, 0x69, 0xb0), // blue
+    Color32::from_rgb(0x27, 0x75, 0x47), // green
+    Color32::from_rgb(0x26, 0x73, 0x71), // teal
     Color32::from_rgb(0x6a, 0x4a, 0xb5), // purple
-    Color32::from_rgb(0xb8, 0x3d, 0x7e), // pink
-    Color32::from_rgb(0xa0, 0x63, 0x0d), // orange
+    Color32::from_rgb(0xb0, 0x3a, 0x79), // pink
+    Color32::from_rgb(0x94, 0x5b, 0x0c), // orange
 ];
 
 /// The dark theme of [`Style::Ember`], from Postman's dark theme.
@@ -524,8 +540,10 @@ const EMBER_DARK: Palette = Palette {
     button_hover: Some(Color32::from_rgb(0x47, 0x47, 0x47)),
     input: Some(Color32::from_rgb(0x21, 0x21, 0x21)),
     input_border: Some(Color32::from_rgb(0x52, 0x52, 0x52)),
-    focus: Some(Color32::from_rgb(0x3a, 0x82, 0xe6)),
+    focus: None,
     placeholder: Some(Color32::from_rgb(0x6b, 0x6b, 0x6b)),
+    selection: Some(Color32::from_rgb(0x30, 0x30, 0x30)),
+    sidebar: None,
 };
 /// The other accents of `EMBER_DARK`: blue, green, teal, purple, pink and orange.
 const EMBER_DARK_ACCENTS: [Color32; 6] = [
@@ -533,7 +551,7 @@ const EMBER_DARK_ACCENTS: [Color32; 6] = [
     Color32::from_rgb(0x6b, 0xdd, 0x9a), // green
     Color32::from_rgb(0x5f, 0xd3, 0xc8), // teal
     Color32::from_rgb(0xc0, 0xa8, 0xe1), // purple
-    Color32::from_rgb(0xf1, 0x5e, 0xb0), // pink
+    Color32::from_rgb(0xf2, 0x67, 0xb5), // pink
     Color32::from_rgb(0xff, 0xb2, 0x94), // orange
 ];
 
@@ -544,7 +562,7 @@ const EMBER_LIGHT: Palette = Palette {
     border: Color32::from_rgb(0xe6, 0xe6, 0xe6),
     text: Color32::from_rgb(0x21, 0x21, 0x21),
     text_muted: Color32::from_rgb(0x6b, 0x6b, 0x6b),
-    accent: Color32::from_rgb(0xce, 0x3d, 0x0a), // from #d03e0a
+    accent: Color32::from_rgb(0xc1, 0x3a, 0x09), // from #d03e0a
     get: Color32::from_rgb(0x00, 0x7f, 0x31),
     post: Color32::from_rgb(0x94, 0x68, 0x03), // from #ad7a03
     put: Color32::from_rgb(0x00, 0x53, 0xb8),
@@ -566,17 +584,19 @@ const EMBER_LIGHT: Palette = Palette {
     button_hover: Some(Color32::from_rgb(0xe6, 0xe6, 0xe6)),
     input: Some(Color32::from_rgb(0xff, 0xff, 0xff)),
     input_border: Some(Color32::from_rgb(0xc0, 0xc0, 0xc0)),
-    focus: Some(Color32::from_rgb(0x9f, 0xc0, 0xfa)),
+    focus: None,
     placeholder: Some(Color32::from_rgb(0xa6, 0xa6, 0xa6)),
+    selection: Some(Color32::from_rgb(0xed, 0xed, 0xed)),
+    sidebar: Some(Color32::from_rgb(0xf9, 0xf9, 0xf9)),
 };
 /// The other accents of `EMBER_LIGHT`: blue, green, teal, purple, pink and orange.
 const EMBER_LIGHT_ACCENTS: [Color32; 6] = [
-    Color32::from_rgb(0x2f, 0x67, 0xcc), // blue
-    Color32::from_rgb(0x00, 0x7f, 0x31), // green
-    Color32::from_rgb(0x0a, 0x7a, 0x72), // teal
+    Color32::from_rgb(0x2f, 0x66, 0xca), // blue
+    Color32::from_rgb(0x00, 0x7a, 0x2f), // green
+    Color32::from_rgb(0x0a, 0x75, 0x6e), // teal
     Color32::from_rgb(0x62, 0x34, 0x97), // purple
     Color32::from_rgb(0xa6, 0x14, 0x68), // pink
-    Color32::from_rgb(0xad, 0x5a, 0x03), // orange
+    Color32::from_rgb(0xa3, 0x55, 0x03), // orange
 ];
 
 /// Where the context keeps the style [`apply_style`] last used.
@@ -759,7 +779,7 @@ pub fn visuals(theme: Theme, style: Style, accent: Accent) -> egui::Visuals {
     visuals.extreme_bg_color = p.surface;
     visuals.override_text_color = Some(p.text);
     visuals.hyperlink_color = p.accent;
-    visuals.selection.bg_fill = p.accent.gamma_multiply(0.35);
+    visuals.selection.bg_fill = p.selection.unwrap_or_else(|| p.accent.gamma_multiply(0.35));
     visuals.selection.stroke = Stroke::new(1.0, p.accent);
     visuals.widgets.noninteractive.bg_stroke = Stroke::new(1.0, p.border);
     // Text fields draw their frame with this stroke: without it, an empty
@@ -988,6 +1008,12 @@ mod tests {
                 ("syntax_number", p.syntax_number),
                 ("syntax_keyword", p.syntax_keyword),
             ];
+            if let Some(bars) = p.sidebar {
+                assert!(
+                    bars == p.background || bars == p.surface,
+                    "{name}: the bars' color is checked as background or surface"
+                );
+            }
             if let Some(placeholder) = p.placeholder {
                 // Placeholders are faint on purpose, but must still be seen.
                 for background in [p.background, p.surface] {
@@ -1082,6 +1108,30 @@ mod tests {
                 "{style:?}: all different"
             );
             assert_eq!(Style::parse(style.as_str()), Some(style));
+        }
+    }
+
+    /// egui writes what is selected (a chosen chip) with the selection's
+    /// stroke, the focus color, on the selection's fill: in the styles with
+    /// their own selection, it must be read.
+    #[test]
+    fn selected_text_reaches_wcag_aa_in_every_style() {
+        for style in Style::ALL {
+            for accent in Accent::ALL {
+                for theme in [Theme::Light, Theme::Dark] {
+                    let v = visuals(theme, style, accent);
+                    let p = style.palette(accent, theme);
+                    // The original style's tint of the accent stays as it
+                    // was before styles existed.
+                    let Some(fill) = p.selection else { continue };
+                    debug_assert_eq!(fill, v.selection.bg_fill);
+                    let ratio = contrast(v.selection.stroke.color, fill);
+                    assert!(
+                        ratio >= 4.5,
+                        "{style:?} {accent:?} {theme:?}: selected text is {ratio:.2}:1"
+                    );
+                }
+            }
         }
     }
 
