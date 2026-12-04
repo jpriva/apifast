@@ -868,3 +868,56 @@ fn a_websocket_request_only_has_scripts_before_its_handshake() {
             .is_some()
     );
 }
+
+/// Each row's checkbox and the text of its fields are centered on the row,
+/// in every style and density: a field as tall as the row once wrote its
+/// text at the top, above the checkbox.
+#[test]
+fn checkboxes_are_centered_on_their_rows() {
+    use apifast_gui::theme::{self, Density, Look, Style};
+    for style in Style::ALL {
+        for density in Density::ALL {
+            let mut request = HttpRequest::new("Users", Method::Get, "https://example.com");
+            request.headers = vec![Header::new("Content-Type", "application/json")];
+            let mut panel = RequestPanel {
+                tab: RequestTab::Headers,
+                ..RequestPanel::default()
+            };
+            let context = TabContext::default();
+            let hints = VariableHints::new();
+            let mut first = true;
+            let mut harness = Harness::builder()
+                .with_size(egui::vec2(800.0, 400.0))
+                .build_ui(move |ui| {
+                    if first {
+                        theme::apply_style(
+                            ui.ctx(),
+                            Look {
+                                style,
+                                density,
+                                ..Look::default()
+                            },
+                        );
+                        first = false;
+                    }
+                    let _ = panel.show(ui, &mut request, &context, &hints, &EN);
+                });
+            harness.run();
+            let check = harness.get_all_by_label(EN.enabled).next().unwrap().rect();
+            let value = harness.get_all_by_label(EN.value).next().unwrap().rect();
+            let offset = (check.center().y - value.center().y).abs();
+            // In the middle of its column, the first one of the table.
+            let name = harness.get_all_by_label(EN.name).next().unwrap().rect();
+            let column = (name.left() - check.center().x) * 2.0;
+            assert!(
+                (check.width() - check.height()).abs() <= 0.5 && column > check.width(),
+                "{style:?} {density:?}: the checkbox {check:?} is wider than its column {column:.1}"
+            );
+            assert!(
+                offset <= 1.0,
+                "{style:?} {density:?}: the checkbox is {offset:.1} points off its row \
+                 (checkbox {check:?}, field {value:?})"
+            );
+        }
+    }
+}

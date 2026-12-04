@@ -511,6 +511,13 @@ impl<'c> Row<'c> {
         };
         let layout = egui::Layout::left_to_right(egui::Align::Center);
         ui.scope_builder(egui::UiBuilder::new().max_rect(rect).layout(layout), |ui| {
+            if column == Column::Check {
+                // egui makes a checkbox at least as wide and tall as a
+                // control: wider than its cell, its box would leave the
+                // center, the more the taller the style's controls.
+                let side = ui.spacing().icon_width;
+                ui.spacing_mut().interact_size = egui::Vec2::splat(side);
+            }
             if !enabled {
                 ui.multiply_opacity(DISABLED_OPACITY);
             }
@@ -533,6 +540,7 @@ pub(crate) fn name_field(
     let mut edit = egui::TextEdit::singleline(name)
         .id(id)
         .hint_text(label)
+        .align(egui::Align2::LEFT_CENTER)
         .desired_width(width);
     if cell {
         edit = edit
