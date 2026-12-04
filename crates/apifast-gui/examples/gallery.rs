@@ -93,7 +93,8 @@ fn themed(ui: &mut egui::Ui, theme: Theme, content: impl FnOnce(&mut egui::Ui)) 
         // `visuals_mut` changes only this scope. (`ui.set_visuals` would
         // reach `Context::set_visuals` through `Deref` and change the whole
         // app from the next frame.)
-        *ui.visuals_mut() = theme::visuals(theme, theme::Accent::default());
+        *ui.visuals_mut() =
+            theme::visuals(theme, theme::Style::default(), theme::Accent::default());
         egui::Frame::new()
             .fill(ui.visuals().panel_fill)
             .inner_margin(theme::space::XL)
@@ -107,7 +108,7 @@ fn themed(ui: &mut egui::Ui, theme: Theme, content: impl FnOnce(&mut egui::Ui)) 
 fn section(ui: &mut egui::Ui, title: &str, content: impl FnOnce(&mut egui::Ui)) {
     ui.label(
         egui::RichText::new(title)
-            .size(theme::text::HEADING)
+            .size(theme::shape(ui.ctx()).text_heading)
             .strong(),
     );
     ui.add_space(theme::space::S);

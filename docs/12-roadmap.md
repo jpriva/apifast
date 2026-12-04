@@ -515,6 +515,7 @@ Fuera de esta colección quedan anotados: `require` de librerías y los módulos
     - Atajos: abre el editor que ya existía.
     - Datos: historial, registro y las carpetas de datos, configuración y registro, con un botón que las abre; el espacio que ocupan los datos.
     - Todo sigue en `settings.yml`, legible y editable a mano.
+  - [x] Estilos ([docs/09](09-ui-ux.md#estilos)): Original, Ámbar (inspirado en Bruno) y Brasa (inspirado en Postman), cada uno con sus paletas clara y oscura, botones, campos, placeholders, radios, tamaños de texto, altura de controles y fuente (Inter en los dos nuevos). El acento por defecto es el del estilo. AA comprobado en todos, y una captura de cada estilo y tema.
   - [x] Menú de la aplicación: un botón de menú dibujado en la barra superior, al estilo de GNOME, con Ajustes, Atajos de teclado, Importar…, Acerca de y Salir (`Ctrl+Q`, que pasa por la confirmación de cambios sin guardar). Acerca de y Salir son también acciones de la paleta ([docs/09](09-ui-ux.md#menú-de-la-aplicación-y-acerca-de)).
     - [ ] La barra de menú nativa de macOS, cuando se pueda probar allí.
   - [x] Ventana "Acerca de":

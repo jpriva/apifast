@@ -193,8 +193,11 @@ impl<'a> TemplateField<'a> {
             job.wrap.max_width = wrap;
             ui.fonts_mut(|f| f.layout_job(job))
         };
+        // Centered in its height: a field as tall as its row or control
+        // would otherwise write its text at the top.
         let mut edit = egui::TextEdit::singleline(text)
             .hint_text(texts.placeholder)
+            .align(egui::Align2::LEFT_CENTER)
             .desired_width(width.min(ui.available_width()));
         if !frame {
             edit = edit.frame(theme::cell_frame());

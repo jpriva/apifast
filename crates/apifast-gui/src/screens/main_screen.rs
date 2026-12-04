@@ -85,10 +85,11 @@ pub struct MainScreen {
     pub settings_window: SettingsWindow,
     /// The theme and scale last applied, to apply a new choice once.
     applied: Option<(ThemeChoice, f32)>,
-    /// The accent, density and code size last applied.
+    /// The style, accent, density and code size last applied.
     look: Option<theme::Look>,
-    /// The code font last applied; empty for the included one.
-    code_font: String,
+    /// The style whose font, and the code font (empty for the included
+    /// one), were last installed.
+    fonts: Option<(theme::Style, String)>,
     /// Closing the window with tabs that have unsaved changes.
     closing: Closing,
     /// The About window.
@@ -983,9 +984,10 @@ impl MainScreen {
             self.look = Some(look);
         }
         self.settings.editor().set(ctx);
-        if self.code_font != self.settings.code_font {
-            self.code_font.clone_from(&self.settings.code_font);
-            if let Err(problem) = theme::code_font(ctx, &self.code_font) {
+        let (style, code_font) = (self.settings.style, &self.settings.code_font);
+        if self.fonts.as_ref().map(|(s, f)| (*s, f)) != Some((style, code_font)) {
+            self.fonts = Some((style, code_font.clone()));
+            if let Err(problem) = theme::fonts(ctx, style, code_font) {
                 let error = match problem {
                     theme::FontProblem::Unreadable(error) => error,
                     theme::FontProblem::NotAFont => strings.settings_code_font_invalid.to_owned(),
@@ -1857,7 +1859,7 @@ fn key_banner(ui: &mut egui::Ui, text: &mut String, strings: &Strings) -> Option
     egui::Frame::new()
         .fill(warning.gamma_multiply(theme::BADGE_TINT))
         .stroke(egui::Stroke::new(1.0, warning))
-        .corner_radius(theme::radius::MEDIUM)
+        .corner_radius(theme::shape(ui.ctx()).radius_medium)
         .inner_margin(theme::space::M)
         .show(ui, |ui| {
             ui.label(RichText::new(strings.vault_banner).color(warning));
@@ -1965,7 +1967,7 @@ fn captures_banner(
     egui::Frame::new()
         .fill(accent.gamma_multiply(theme::BADGE_TINT))
         .stroke(egui::Stroke::new(1.0, accent))
-        .corner_radius(theme::radius::MEDIUM)
+        .corner_radius(theme::shape(ui.ctx()).radius_medium)
         .inner_margin(theme::space::M)
         .show(ui, |ui| {
             ui.horizontal_wrapped(|ui| {
@@ -1990,7 +1992,7 @@ fn conflict_banner(ui: &mut egui::Ui, strings: &Strings) -> Option<bool> {
     egui::Frame::new()
         .fill(warning.gamma_multiply(theme::BADGE_TINT))
         .stroke(egui::Stroke::new(1.0, warning))
-        .corner_radius(theme::radius::MEDIUM)
+        .corner_radius(theme::shape(ui.ctx()).radius_medium)
         .inner_margin(theme::space::M)
         .show(ui, |ui| {
             ui.horizontal_wrapped(|ui| {

@@ -251,7 +251,7 @@ A la derecha de la barra superior hay un botón de menú, al estilo de GNOME. Su
 | Sección | Ajustes |
 |---|---|
 | General | Idioma (`language`). Abrir el último espacio de trabajo al iniciar (`reopen_workspace`; si no, el de por defecto). Preguntar antes de cerrar con cambios sin guardar (`confirm_close`, apagado por defecto: los borradores se guardan igual y vuelven al abrir). |
-| Apariencia | Tema (`theme`). En Linux, barra de título de apifast o del sistema (`own_title_bar`). Color de acento (`accent`: `blue`, `green`, `teal`, `purple`, `pink`, `orange`; cada uno con un tono claro y otro oscuro que cumplen AA). Escala (`ui_scale`). Densidad (`density`: `compact`, `normal`, `comfortable`), que cambia el espacio entre controles y dentro de los botones. |
+| Apariencia | Tema (`theme`). Estilo (`style`: `original`, `amber`, `ember`; ver [Estilos](#estilos)). En Linux, barra de título de apifast o del sistema (`own_title_bar`). Color de acento (`accent`: `style`, el del estilo, o `blue`, `green`, `teal`, `purple`, `pink`, `orange`; cada uno con un tono claro y otro oscuro que cumplen AA en cada estilo). Elegir un estilo vuelve el acento a `style`. Escala (`ui_scale`). Densidad (`density`: `compact`, `normal`, `comfortable`), que cambia el espacio entre controles y dentro de los botones. |
 | Editor | Fuente del código (`code_font`: un archivo TTF u OTF, que va antes que la incluida; vacío, la incluida). Tamaño del código (`code_size`, de 9 a 24 pt). Lo que inserta Tab (`tab_size`: 0 para un tabulador, o 2, 4 u 8 espacios; Shift+Tab sigue quitando sangría). Ajustar las líneas largas (`wrap_lines`; si no, desplazamiento horizontal). Números de línea (`line_numbers`, activados por defecto). Y el tamaño máximo de una respuesta que se muestra formateada (`pretty_limit_mb`). |
 | Red | Tiempo de espera por defecto (`timeout_s`; 0 es sin límite), para las requests cuya colección, carpetas y request no ponen uno: el panel de ajustes de la request lo muestra como el valor por defecto. Proxy, TLS y cookies, descritos abajo. |
 | Atajos | Un botón que abre el editor de atajos. |
@@ -391,19 +391,20 @@ Mientras la paleta está abierta o el editor espera una combinación, los demás
 
 ## Temas y accesibilidad
 
-- Tema claro y oscuro, siguiendo el del sistema por defecto; se puede fijar uno desde la paleta. El color de acento y la densidad se eligen en los ajustes; `theme::palette` reconoce el acento por el color de enlace de los visuals.
+- Tema claro y oscuro, siguiendo el del sistema por defecto; se puede fijar uno desde la paleta. El estilo, el color de acento y la densidad se eligen en los ajustes. `theme::apply_style` guarda el estilo en el contexto de egui (`theme::style`), y `theme::palette` reconoce el acento por el color de enlace de los visuals.
 - Las ventanas usan el color de fondo y los campos el de superficie, con borde, para que un campo se distinga siempre de lo que lo rodea.
 - Las tablas con campos editables se componen fila a fila con anchos repartidos, no con `egui::Grid`: en una celda de grid un campo solo recibe el ancho que su columna midió el frame anterior y no crece.
+- Los campos de una línea centran su texto en vertical (`Align2::LEFT_CENTER`): con controles altos, egui lo escribiría arriba. El checkbox de cada fila se limita al tamaño de su cuadro, porque egui lo hace al menos tan ancho como un control y, más ancho que su columna, se descentraba. Un test lo comprueba en cada estilo y densidad.
 - En la tabla clave/valor, cada fila se reserva entera después de dibujar sus celdas (`Row::end`). Si no, la última celda colocada decide dónde empieza la siguiente fila, y un botón centrado es más bajo que la fila.
 - El editor del body ocupa todo el alto que queda en el panel (`CodeEditor::fill_height`), y como mínimo 12 líneas. Lo mismo el mensaje de WebSocket y gRPC. Los dos editores de GraphQL (query y variables) no, para que quepan los dos.
 - Escala de interfaz configurable en los ajustes (`Ctrl+,`), que también siguen `Ctrl+=`, `Ctrl+-` y `Ctrl+0`; la escala aumenta el texto con todo lo demás.
-- Altura de controles según la densidad (`Density::control_height`: 22, 26 o 30 puntos). Botones, campos de texto, desplegables y filas del árbol comparten esa altura, así que los campos ya no quedan más bajos que los botones de al lado.
-- Tamaños de texto solo desde los tokens de `theme::text`: 11 el pequeño, 13 el cuerpo y los botones, 17 los títulos, y el del código según los ajustes.
+- Altura de controles según la densidad y el estilo (`Density::control_height`: la del estilo, 4 puntos menos o 4 más; en el original, 22, 26 o 30). Botones, campos de texto, desplegables y filas del árbol comparten esa altura, así que los campos ya no quedan más bajos que los botones de al lado.
+- Tamaños de texto solo desde la forma del estilo (`theme::shape`): en el original, 11 el pequeño, 13 el cuerpo y los botones y 17 los títulos. El del código, según los ajustes.
 - Iconos dibujados con líneas (`atoms::Icon`, `IconButton`), nunca caracteres de la fuente: un glifo que falta detiene la interfaz. Nueva colección, abrir, importar, nueva petición y nueva carpeta son iconos con su nombre al pasar el ratón y para lectores de pantalla.
 - La acción principal de la pantalla (Send) va rellena con el acento (`atoms::primary_button`). El texto encima es blanco o el fondo, según `theme::on_accent`, con contraste AA comprobado para los seis acentos.
 - Estados vacíos (`molecules::empty_state`): sin colección o sin petición abierta, el área principal dice qué falta y ofrece botones para resolverlo, cada uno con su atajo.
 - La barra lateral se desliza al mostrarla u ocultarla (`Ctrl+B`) y se puede cerrar o abrir arrastrando su borde. Las ventanas aparecen y desaparecen con un fundido, el de egui.
-- Esquinas redondeadas (`theme::radius`): 4 en badges, 6 en botones, campos y paneles, y 10 en ventanas, menús y popups.
+- Esquinas redondeadas según el estilo (`theme::shape`): en el original, 4 en badges, 6 en botones, campos y paneles, y 10 en ventanas, menús y popups.
 - Las ventanas dentro de apifast (ajustes, entornos, cookies…) no usan la barra de título de egui sino la propia (`molecules::window`): el título a la izquierda y una × dibujada a la derecha, la misma que cierra las pestañas, sobre una línea. Se arrastran desde cualquier espacio libre.
 - En Linux, apifast dibuja su propia barra de título por defecto. La ventana va sin decoraciones del sistema, y la barra superior hace de barra de título:
   - Arrastrar su espacio libre mueve la ventana y el doble clic la maximiza o la restaura.
@@ -418,7 +419,26 @@ Mientras la paleta está abierta o el editor espera una combinación, los demás
   - En Windows y macOS se mantiene la barra nativa (`chrome::SUPPORTED`) hasta probar allí.
 - La ventana lleva su icono (el PNG de 128 px), para los escritorios que no lo toman de la entrada de menú.
 - Los colores de método y de estado nunca son el único indicador: siempre van con texto.
-- Contraste WCAG AA (4,5:1) en ambos temas, comprobado por un test sobre los tokens de `theme/`: cada color de texto sobre cada fondo, y el texto de los badges sobre su propio tinte.
+- Contraste WCAG AA (4,5:1) en ambos temas de cada estilo, comprobado por un test sobre los tokens de `theme/`: cada color de texto sobre cada fondo, y el texto de los badges sobre su propio tinte. Los placeholders, tenues a propósito, llegan al menos a 2:1.
+
+### Estilos
+
+Un estilo (`theme::Style`) es una familia de aspecto: la paleta clara y la oscura (fondos, color de las barras, bordes, texto, métodos, estados, sintaxis, botones, campos, foco, selección y placeholders) y la forma (radios, tamaños de texto, altura de los controles y fuente). El color de acento y la densidad se aplican encima.
+
+| Estilo | Inspirado en | Fuente | Texto | Acento propio |
+|---|---|---|---|---|
+| Original (`original`) | apifast | la de egui | 13 pt | azul |
+| Ámbar (`amber`) | Bruno: grises planos, selección gris | Inter | 13 pt | ámbar |
+| Brasa (`ember`) | Postman: grises neutros | Inter | 12 pt | naranja |
+
+- Los colores de Ámbar salen de los temas de Bruno (`packages/bruno-app/src/themes`, MIT) y los de Brasa de los tokens de diseño de Postman (Aether, en `postmanlabs/schemas`, Apache-2.0). Los colores de método de Brasa son los de la aplicación de Postman. A cada color de texto se le movió solo la luminosidad hasta cumplir AA; por eso el ámbar y el naranja son más oscuros en el tema claro.
+- Ámbar se afinó contra capturas de Bruno 4.4 con la misma request, tomadas con Playwright (por CDP, con `--remote-debugging-port` y un perfil temporal) junto con los estilos calculados de cada control: borde de la barra de URL (#333333 y #e5e5e5), selección gris (#26292b y #eaeaea), barras laterales en #f8f8f8 en el tema claro, Send en #e4ae49 en el oscuro y controles de 30 puntos (34 con la densidad cómoda, como su barra de URL).
+- egui escribe lo seleccionado (un chip elegido) con el color del foco sobre el de la selección, así que un test exige AA en esa pareja en los estilos con selección propia. Por eso el foco gris de Bruno en claro y el azul de Postman no se usan: el foco es el acento. En el estilo original, el acento sobre su propio tinte se queda en 3,7:1, como estaba antes de los estilos.
+- Lo que no se copia es la estructura: pestañas, la barra de URL, las tablas y los paneles siguen siendo los de apifast.
+- Los estilos no llevan el nombre ni la marca de esas aplicaciones.
+- Inter ([rsms/inter](https://github.com/rsms/inter) 4.1, SIL Open Font License 1.1) va incluida en el binario (`crates/apifast-gui/assets/fonts`, con su licencia). Las fuentes de egui quedan detrás para los caracteres que no tiene.
+- `theme::fonts` instala la fuente del estilo y la del código juntas; la pantalla principal la vuelve a instalar cuando cambia cualquiera de las dos.
+- Las pruebas de captura dibujan la pantalla principal en cada estilo y tema (`style_<estilo>_<tema>.png`).
 
 ## Idiomas
 

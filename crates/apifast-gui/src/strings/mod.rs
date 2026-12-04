@@ -1540,8 +1540,20 @@ pub struct Strings {
     pub settings_confirm_close: &'static str,
     /// Explains that unsaved changes are kept on closing.
     pub settings_confirm_close_hint: &'static str,
+    /// Setting: the style (palettes, shapes and type).
+    pub settings_style: &'static str,
+    /// Explains what a style changes.
+    pub settings_style_hint: &'static str,
+    /// Style: apifast's own.
+    pub style_original: &'static str,
+    /// Style: warm and flat, after Bruno.
+    pub style_amber: &'static str,
+    /// Style: neutral grays and orange, after Postman.
+    pub style_ember: &'static str,
     /// Setting: accent color.
     pub settings_accent: &'static str,
+    /// Accent: the style's own.
+    pub accent_style: &'static str,
     /// Accent: blue.
     pub accent_blue: &'static str,
     /// Accent: green.

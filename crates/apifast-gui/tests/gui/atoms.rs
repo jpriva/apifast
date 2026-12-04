@@ -66,6 +66,7 @@ fn badges_take_their_colors_from_the_active_theme() {
                 } else {
                     egui::Theme::Light
                 },
+                theme::Style::Original,
                 theme::Accent::Blue,
             );
             let expected = if dark { theme::DARK } else { theme::LIGHT };

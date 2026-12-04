@@ -56,7 +56,7 @@ impl Widget for MethodBadge<'_> {
         let text = RichText::new(label)
             .monospace()
             .strong()
-            .size(theme::text::SMALL)
+            .size(theme::shape(ui.ctx()).text_small)
             .color(color);
         let height = ui.text_style_height(&egui::TextStyle::Monospace);
         // The response covers the whole fixed width, not just the text, so
@@ -118,7 +118,7 @@ impl Widget for StatusBadge {
             let painter = ui.painter();
             painter.rect_filled(
                 rect,
-                theme::radius::SMALL,
+                theme::shape(ui.ctx()).radius_small,
                 color.gamma_multiply(theme::BADGE_TINT),
             );
             painter.galley(rect.min + padding, galley, color);
@@ -145,7 +145,8 @@ impl Widget for ColorSwatch<'_> {
     fn ui(self, ui: &mut egui::Ui) -> egui::Response {
         let (rect, response) = ui.allocate_exact_size(egui::vec2(10.0, 10.0), Sense::hover());
         if let Some(color) = self.color.and_then(theme::parse_color) {
-            ui.painter().rect_filled(rect, theme::radius::SMALL, color);
+            ui.painter()
+                .rect_filled(rect, theme::shape(ui.ctx()).radius_small, color);
         }
         response
     }
@@ -312,7 +313,8 @@ impl Widget for IconButton<'_> {
             let palette = theme::palette(ui);
             if hot {
                 let fill = ui.visuals().widgets.hovered.weak_bg_fill;
-                ui.painter().rect_filled(rect, theme::radius::MEDIUM, fill);
+                ui.painter()
+                    .rect_filled(rect, theme::shape(ui.ctx()).radius_medium, fill);
             }
             let color = if !ui.is_enabled() {
                 palette.text_muted.gamma_multiply(0.6)
@@ -361,8 +363,11 @@ impl Widget for MenuButton<'_> {
         response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, self.name));
         if ui.is_rect_visible(rect) {
             let visuals = ui.style().interact(&response);
-            ui.painter()
-                .rect_filled(rect, theme::radius::MEDIUM, visuals.weak_bg_fill);
+            ui.painter().rect_filled(
+                rect,
+                theme::shape(ui.ctx()).radius_medium,
+                visuals.weak_bg_fill,
+            );
             let stroke = egui::Stroke::new(1.5, theme::palette(ui).text);
             let (c, half) = (rect.center(), side * 0.22);
             for dy in [-0.6, 0.0, 0.6] {
@@ -403,7 +408,7 @@ impl Widget for CloseButton<'_> {
             if hovered {
                 ui.painter().rect_filled(
                     rect,
-                    theme::radius::SMALL,
+                    theme::shape(ui.ctx()).radius_small,
                     ui.visuals().widgets.hovered.weak_bg_fill,
                 );
             }

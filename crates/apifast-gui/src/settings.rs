@@ -11,7 +11,7 @@ use apifast_history::Limits;
 use apifast_log::LogLevel;
 
 use crate::strings::{Language, Strings};
-use crate::theme::{Accent, Density, Look, ThemeChoice};
+use crate::theme::{Accent, Density, Look, Style, ThemeChoice};
 
 /// Smallest and largest interface scale.
 pub const SCALE_RANGE: (f32, f32) = (0.75, 2.0);
@@ -51,6 +51,8 @@ pub struct Settings {
     pub confirm_close: bool,
     /// The theme.
     pub theme: ThemeChoice,
+    /// The palettes, shapes and type.
+    pub style: Style,
     /// The color of focus, selection and primary actions.
     pub accent: Accent,
     /// How large everything is drawn, 1 being normal.
@@ -117,6 +119,7 @@ impl Default for Settings {
             reopen_workspace: true,
             confirm_close: false,
             theme: ThemeChoice::System,
+            style: Style::default(),
             accent: Accent::default(),
             ui_scale: 1.0,
             density: Density::default(),
@@ -252,6 +255,7 @@ impl Settings {
                 .parse::<bool>()
                 .ok()
                 .map(|b| settings.confirm_close = b),
+            "style" => Style::parse(value).map(|style| settings.style = style),
             "accent" => Accent::parse(value).map(|accent| settings.accent = accent),
             "density" => Density::parse(value).map(|density| settings.density = density),
             "own_title_bar" => value
@@ -296,6 +300,7 @@ impl Settings {
             ("reopen_workspace".into(), self.reopen_workspace.to_string()),
             ("confirm_close".into(), self.confirm_close.to_string()),
             ("theme".into(), theme.into()),
+            ("style".into(), self.style.as_str().into()),
             ("accent".into(), self.accent.as_str().into()),
             ("ui_scale".into(), format!("{}", self.ui_scale)),
             ("density".into(), self.density.as_str().into()),
@@ -378,9 +383,10 @@ impl Settings {
         crate::chrome::SUPPORTED && self.own_title_bar
     }
 
-    /// The accent, spacing and code size.
+    /// The style, accent, spacing and code size.
     pub fn look(&self) -> Look {
         Look {
+            style: self.style,
             accent: self.accent,
             density: self.density,
             code_size: self.code_size,
@@ -445,6 +451,7 @@ mod tests {
             reopen_workspace: false,
             confirm_close: true,
             theme: ThemeChoice::Dark,
+            style: Style::Ember,
             accent: Accent::Teal,
             ui_scale: 1.25,
             density: Density::Compact,
@@ -489,6 +496,7 @@ mod tests {
             ("keep_days".to_owned(), "-3".to_owned()),
             ("tab_size".to_owned(), "3".to_owned()),
             ("accent".to_owned(), "gold".to_owned()),
+            ("style".to_owned(), "neon".to_owned()),
             ("code_size".to_owned(), "99".to_owned()),
             ("nope".to_owned(), "1".to_owned()),
         ];
@@ -500,7 +508,8 @@ mod tests {
         );
         assert_eq!(settings.keep_days, 30);
         assert_eq!(settings.tab_size, 2);
-        assert_eq!(settings.accent, Accent::Blue);
+        assert_eq!(settings.accent, Accent::Style);
+        assert_eq!(settings.style, Style::Original);
         assert!(
             (settings.code_size - CODE_RANGE.1).abs() < f32::EPSILON,
             "clamped"
@@ -513,6 +522,7 @@ mod tests {
                 "`keep_days: -3`",
                 "`tab_size: 3`",
                 "`accent: gold`",
+                "`style: neon`",
                 "`nope: 1`"
             ]
         );

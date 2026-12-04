@@ -334,6 +334,66 @@ fn the_editor_panes_side_by_side_and_stacked() {
     results.unwrap();
 }
 
+/// The main screen in each style other than the original (which the
+/// other tests draw), with a request open and both themes.
+#[test]
+#[cfg_attr(not(target_os = "linux"), ignore = "drawn only on Linux")]
+fn the_main_screen_in_each_style() {
+    use apifast_gui::core::{ResponseState, Snapshot, Tab};
+    use apifast_gui::screens::MainScreen;
+    use std::sync::Arc;
+
+    let _gpu = one_at_a_time();
+    let mut results = SnapshotResults::new();
+    for style in [theme::Style::Amber, theme::Style::Ember] {
+        for (theme, suffix) in themes() {
+            let tab = Tab {
+                root: "/c".into(),
+                path: apifast_app::RequestPath::new("users/create.yml"),
+                draft: None,
+                saved: request(),
+                response: ResponseState::Idle,
+                revision: 1,
+                context: Arc::default(),
+                conflict: false,
+            };
+            let snapshot = Snapshot {
+                active: Some(tab.key()),
+                tabs: vec![tab],
+                ..Snapshot::default()
+            };
+            let mut screen = MainScreen::default();
+            screen.settings.own_title_bar = false;
+            screen.settings.style = style;
+            screen.settings.theme = match theme {
+                egui::Theme::Dark => theme::ThemeChoice::Dark,
+                egui::Theme::Light => theme::ThemeChoice::Light,
+            };
+            let mut first = true;
+            let mut harness = Harness::builder()
+                .with_size(egui::vec2(1000.0, 520.0))
+                .wgpu()
+                .build_ui_state(
+                    move |ui, screen: &mut MainScreen| {
+                        if first {
+                            theme::install(ui.ctx());
+                            first = false;
+                        }
+                        // What the app does each frame: the style and its
+                        // font, from the settings.
+                        screen.apply_appearance(ui.ctx(), &EN);
+                        let _ = screen.show(ui, &snapshot, &EN);
+                    },
+                    screen,
+                );
+            harness.run();
+            harness.snapshot(format!("style_{}_{suffix}", style.as_str()));
+            results.extend_harness(&mut harness);
+        }
+    }
+    results.unwrap();
+}
+
 /// The Layouts window, with two layouts saved.
 #[test]
 #[cfg_attr(not(target_os = "linux"), ignore = "drawn only on Linux")]

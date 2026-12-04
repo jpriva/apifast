@@ -14,7 +14,7 @@ use crate::settings::{
     SYSTEM_LANGUAGE, Settings, TAB_SIZES, TIMEOUT_S_RANGE,
 };
 use crate::strings::Strings;
-use crate::theme::{self, Accent, Density, ThemeChoice};
+use crate::theme::{self, Accent, Density, Style, ThemeChoice};
 
 /// Width of the list of sections.
 const NAV_WIDTH: f32 = 130.0;
@@ -140,8 +140,17 @@ fn theme_label(theme: ThemeChoice, strings: &Strings) -> &str {
     }
 }
 
+fn style_label(style: Style, strings: &Strings) -> &str {
+    match style {
+        Style::Original => strings.style_original,
+        Style::Amber => strings.style_amber,
+        Style::Ember => strings.style_ember,
+    }
+}
+
 fn accent_label(accent: Accent, strings: &Strings) -> &str {
     match accent {
+        Accent::Style => strings.accent_style,
         Accent::Blue => strings.accent_blue,
         Accent::Green => strings.accent_green,
         Accent::Teal => strings.accent_teal,
@@ -626,7 +635,7 @@ fn general(ui: &mut egui::Ui, settings: &mut Settings, strings: &Strings) -> boo
     changed
 }
 
-/// Theme, accent, scale and density. Returns whether they changed.
+/// Theme, style, accent, scale and density. Returns whether they changed.
 fn appearance(ui: &mut egui::Ui, settings: &mut Settings, strings: &Strings) -> bool {
     let mut changed = false;
     let dark = ui.visuals().dark_mode;
@@ -644,13 +653,33 @@ fn appearance(ui: &mut egui::Ui, settings: &mut Settings, strings: &Strings) -> 
             .response
             .on_hover_text(strings.settings_theme);
         ui.end_row();
+        ui.label(strings.settings_style);
+        egui::ComboBox::from_id_salt("settings-style")
+            .selected_text(style_label(settings.style, strings))
+            .show_ui(ui, |ui| {
+                for style in Style::ALL {
+                    if ui
+                        .selectable_value(&mut settings.style, style, style_label(style, strings))
+                        .changed()
+                    {
+                        // A new style shows its own accent: settings saved
+                        // before styles existed all say `blue`.
+                        settings.accent = Accent::Style;
+                        changed = true;
+                    }
+                }
+            })
+            .response
+            .on_hover_text(strings.settings_style_hint);
+        ui.end_row();
         ui.label(strings.settings_accent);
         let theme = if dark {
             egui::Theme::Dark
         } else {
             egui::Theme::Light
         };
-        let color = |accent: Accent| accent.palette(theme).accent;
+        let style = settings.style;
+        let color = |accent: Accent| style.palette(accent, theme).accent;
         ui.horizontal(|ui| {
             swatch(ui, color(settings.accent));
             egui::ComboBox::from_id_salt("settings-accent")
@@ -713,7 +742,8 @@ fn appearance(ui: &mut egui::Ui, settings: &mut Settings, strings: &Strings) -> 
 fn swatch(ui: &mut egui::Ui, color: egui::Color32) {
     let size = egui::vec2(12.0, 12.0);
     let (rect, _) = ui.allocate_exact_size(size, egui::Sense::hover());
-    ui.painter().rect_filled(rect, theme::radius::SMALL, color);
+    ui.painter()
+        .rect_filled(rect, theme::shape(ui.ctx()).radius_small, color);
 }
 
 /// The language: the system's, or one of those apifast has, each by its

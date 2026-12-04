@@ -38,9 +38,14 @@ pub fn workbench<T, B: Default, S: Default, C>(
         se: if se { corner } else { 0 },
     };
     let (has_bottom, has_sidebar) = (bottom.is_some(), *expanded);
+    // The bars around the content, in the style's own color if it has one.
+    let bars = theme::palette(ui)
+        .sidebar
+        .unwrap_or(ui.visuals().panel_fill);
     let top = egui::Panel::top("top-bar")
         .frame(
             egui::Frame::side_top_panel(ui.style())
+                .fill(bars)
                 .inner_margin(theme::space::M)
                 .corner_radius(round(true, true, false, false)),
         )
@@ -51,6 +56,7 @@ pub fn workbench<T, B: Default, S: Default, C>(
         egui::Panel::bottom("status-bar")
             .frame(
                 egui::Frame::side_top_panel(ui.style())
+                    .fill(bars)
                     .inner_margin(theme::space::S)
                     .corner_radius(round(false, false, true, true)),
             )
@@ -59,12 +65,11 @@ pub fn workbench<T, B: Default, S: Default, C>(
     });
     // Hidden, it gives what it gives when there is nothing to report.
     let sidebar = egui::Panel::left("sidebar")
-        .frame(egui::Frame::side_top_panel(ui.style()).corner_radius(round(
-            false,
-            false,
-            !has_bottom,
-            false,
-        )))
+        .frame(
+            egui::Frame::side_top_panel(ui.style())
+                .fill(bars)
+                .corner_radius(round(false, false, !has_bottom, false)),
+        )
         .resizable(true)
         .default_size(SIDEBAR_WIDTH)
         .min_size(SIDEBAR_MIN_WIDTH)
