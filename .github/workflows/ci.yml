@@ -101,7 +101,7 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/main' }}
       # mold links the big test binaries in a fraction of the time.
       - if: env.CODE == 'true' && runner.os == 'Linux'
-        uses: rui314/setup-mold@339e96b4ff1f3bd865856ba4cbbe8818a7acb038 # v1
+        uses: rui314/setup-mold@994fdadcbca47d3bda98b229de2e82f050bd4bdf # v1
       # Lavapipe (Vulkan on the CPU) draws the interface's screenshot tests,
       # which run only on Linux.
       - if: env.CODE == 'true' && runner.os == 'Linux'
